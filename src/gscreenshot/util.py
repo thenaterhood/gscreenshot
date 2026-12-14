@@ -116,7 +116,7 @@ def signal_existing() -> bool:
 
         name = parts[1]
 
-        if myname in name and pid != str(mypid):
+        if myname in name and pid != mypid:
             os.kill(pid, signal.SIGUSR1)
             return True
 
