@@ -47,6 +47,7 @@ from gscreenshot.util import (
     get_supported_formats,
     session_is_mismatched,
     session_is_wayland,
+    signal_existing,
 )
 from gscreenshot.filename import (
     get_time_filename,
@@ -70,6 +71,7 @@ class Gscreenshot():
         '_stamps',
         '_select_color',
         '_select_border_weight',
+        '_subscribers',
     ]
 
     screenshooter: Screenshooter
@@ -102,6 +104,7 @@ class Gscreenshot():
         self._stamps = {}
         self._select_color = None
         self._select_border_weight = None
+        self._subscribers = []
 
     @property
     @deprecated("deprecated 3.9.0. Use GscreenshotCache directly")
@@ -308,10 +311,22 @@ class Gscreenshot():
 
         self.run_display_mismatch_warning()
 
+        self.notify_subscribers()
+
         if screenshot:
             return screenshot.get_image()
 
         return None
+
+    def sigusr1(self, *args, **kwargs):
+        self.screenshot_full_display(overwrite=False)
+
+    def subscribe(self, callback):
+        self._subscribers.append(callback)
+
+    def notify_subscribers(self):
+        for subscriber in self._subscribers:
+            subscriber()
 
     #pylint: disable=too-many-arguments
     def screenshot_selected(self, delay: int=0, capture_cursor: bool=False,
@@ -354,6 +369,8 @@ class Gscreenshot():
                     self._screenshots.insert(screenshot)
 
         self.run_display_mismatch_warning()
+
+        self.notify_subscribers()
 
         if screenshot:
             return screenshot.get_image()
@@ -400,6 +417,8 @@ class Gscreenshot():
                     self._screenshots.insert(screenshot)
 
         self.run_display_mismatch_warning()
+
+        self.notify_subscribers()
 
         if screenshot:
             return screenshot.get_image()

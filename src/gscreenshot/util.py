@@ -8,6 +8,10 @@ Functions:
 import os
 import sys
 import typing
+import psutil
+import signal
+
+from gscreenshot.meta import get_program_name
 
 
 class GSCapabilities():
@@ -91,5 +95,17 @@ def session_is_mismatched() -> bool:
     session_type = os.environ['XDG_SESSION_TYPE']
     if session_type.lower() not in ('x11', 'mir', 'wayland'):
         return True
+
+    return False
+
+
+def signal_existing() -> bool:
+    myname = get_program_name()
+    mypid = os.getpid()
+
+    for process in psutil.process_iter(["pid", "name"]):
+        if process.name() == myname and process.pid != mypid:
+            process.send_signal(signal.SIGUSR1)
+            return True
 
     return False

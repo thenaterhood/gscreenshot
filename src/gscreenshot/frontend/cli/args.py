@@ -31,6 +31,8 @@ def enable_gui(params) -> bool:
             fake_args.append(arg)
         elif "-v" in arg:
             fake_args.append(arg)
+        elif "--add" in arg:
+            fake_args.append(arg)
 
     if len(fake_args) == len(sys.argv) - 1:
         return True
@@ -151,6 +153,12 @@ def get_args(args = None):
             required=False,
             action='store_true',
             help=_("Verbosity. Add more v for more verbosity. -v, -vv, and -vvv are supported"),
+    )
+    parser.add_argument(
+           '--add',
+           required=False,
+           action='store_true',
+           help=_("Take a new screenshot in an existing open GUI session"),
     )
 
     parsed_args = parser.parse_args(args)
