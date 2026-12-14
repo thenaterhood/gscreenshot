@@ -1,6 +1,5 @@
-import mock
 import unittest
-from unittest.mock import Mock, mock_open, ANY
+from unittest.mock import Mock, mock_open, ANY, patch
 from gscreenshot.screenshot.actions.screenshot_action import ScreenshotActionError
 from gscreenshot.util import session_is_mismatched
 from src.gscreenshot import Gscreenshot
@@ -42,7 +41,7 @@ class GscreenshotTest(unittest.TestCase):
 
         self.assertEqual(self.fake_image, actual)
 
-    @mock.patch('src.gscreenshot.session_is_wayland')
+    @patch('src.gscreenshot.session_is_wayland')
     def test_screenshot_full_display_cursor(self, is_wayland):
         is_wayland.return_value = False
         actual = self.gscreenshot.screenshot_full_display(capture_cursor=True)
@@ -84,7 +83,7 @@ class GscreenshotTest(unittest.TestCase):
 
         self.assertEqual(self.fake_image, actual)
 
-    @mock.patch('src.gscreenshot.session_is_wayland')
+    @patch('src.gscreenshot.session_is_wayland')
     def test_screenshot_selection_cursor(self, is_wayland):
         is_wayland.return_value = False
         actual = self.gscreenshot.screenshot_selected(capture_cursor=True)
@@ -127,7 +126,7 @@ class GscreenshotTest(unittest.TestCase):
 
         self.assertEqual(self.fake_image, actual)
 
-    @mock.patch('src.gscreenshot.session_is_wayland')
+    @patch('src.gscreenshot.session_is_wayland')
     def test_screenshot_window_cursor(self, is_wayland):
         is_wayland.return_value = False
         actual = self.gscreenshot.screenshot_window(capture_cursor=True)
@@ -189,7 +188,7 @@ class GscreenshotTest(unittest.TestCase):
         self.fake_screenshooter.__utilityname__ = "fake"
         self.assertEqual("fake", self.gscreenshot.get_screenshooter_name())
 
-    @mock.patch("builtins.open", new_callable=mock_open, create=True)
+    @patch("builtins.open", new_callable=mock_open, create=True)
     def test_save_last_image_success(self, mock_open):
 
         self.gscreenshot.screenshot_full_display()
@@ -204,7 +203,7 @@ class GscreenshotTest(unittest.TestCase):
         self.fake_image.save.assert_not_called()
         self.assertFalse(success)
 
-    @mock.patch("builtins.open", new_callable=mock_open, create=True)
+    @patch("builtins.open", new_callable=mock_open, create=True)
     def test_save_last_image_ioerror(self, mock_open):
 
         self.gscreenshot.screenshot_full_display()
@@ -212,41 +211,41 @@ class GscreenshotTest(unittest.TestCase):
         success = self.gscreenshot.save_last_image("potato.png")
         self.assertFalse(success)
 
-    @mock.patch('src.gscreenshot.actions.subprocess.run')
+    @patch('src.gscreenshot.actions.subprocess.run')
     def test_show_screenshot_notification(self, mock_subprocess):
 
         self.gscreenshot.show_screenshot_notification()
         mock_subprocess.assert_called_once_with(
-            ['notify-send', 'gscreenshot', mock.ANY, '--icon', 'gscreenshot'],
+            ['notify-send', 'gscreenshot', ANY, '--icon', 'gscreenshot'],
             check=True,
             timeout=2
         )
 
-    @mock.patch('src.gscreenshot.actions.subprocess.run')
+    @patch('src.gscreenshot.actions.subprocess.run')
     def test_show_screenshot_notification_error(self, mock_subprocess):
         mock_subprocess.run.side_effect = OSError("fake error")
         self.gscreenshot.show_screenshot_notification()
         mock_subprocess.assert_called_once_with(
-            ['notify-send', 'gscreenshot', mock.ANY, '--icon', 'gscreenshot'],
+            ['notify-send', 'gscreenshot', ANY, '--icon', 'gscreenshot'],
             check=True,
             timeout=2
         )
 
-    @mock.patch('src.gscreenshot.os')
-    @mock.patch('src.gscreenshot.actions.subprocess.run')
+    @patch('src.gscreenshot.os')
+    @patch('src.gscreenshot.actions.subprocess.run')
     def test_display_mismatch_warning_no_session_id(self, mock_subprocess, mock_os):
         mock_os.environ = {}
         self.gscreenshot.run_display_mismatch_warning()
         mock_subprocess.assert_not_called()
 
-    @mock.patch('src.gscreenshot.util.os')
+    @patch('src.gscreenshot.util.os')
     def test_display_mismatch_warning_no_session_type(self, mock_os):
         mock_os.environ = {'XDG_SESSION_ID': 0}
         self.assertFalse(session_is_mismatched())
 
-    @mock.patch('src.gscreenshot.session_is_mismatched')
-    @mock.patch('src.gscreenshot.os')
-    @mock.patch('src.gscreenshot.actions.subprocess.run')
+    @patch('src.gscreenshot.session_is_mismatched')
+    @patch('src.gscreenshot.os')
+    @patch('src.gscreenshot.actions.subprocess.run')
     def test_display_mismatch_warning_show_notification(self, mock_subprocess, mock_os, session_is_mismatched):
         mock_os.environ = {'XDG_SESSION_ID': 0, 'XDG_SESSION_TYPE': 'fake'}
         session_is_mismatched.return_value = True
@@ -255,15 +254,15 @@ class GscreenshotTest(unittest.TestCase):
         # get into specifics here
         mock_subprocess.assert_called_once()
 
-    @mock.patch('src.gscreenshot.os')
-    @mock.patch('src.gscreenshot.actions.subprocess')
+    @patch('src.gscreenshot.os')
+    @patch('src.gscreenshot.actions.subprocess')
     def test_display_mismatch_warning_no_show_notification(self, mock_subprocess, mock_os):
         mock_os.environ = {'XDG_SESSION_ID': 0, 'XDG_SESSION_TYPE': 'X11'}
         self.gscreenshot.run_display_mismatch_warning()
         mock_subprocess.run.assert_not_called()
 
-    @mock.patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
-    @mock.patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
+    @patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
+    @patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
     def test_copy_to_clipboard_x11(self, mock_subprocess, mock_util):
         self.gscreenshot.screenshot_full_display()
         mock_util.return_value = False
@@ -285,8 +284,8 @@ class GscreenshotTest(unittest.TestCase):
 
         self.assertTrue(success)
 
-    @mock.patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
-    @mock.patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
+    @patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
+    @patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
     def test_copy_to_clipboard_wayland(self, mock_subprocess, mock_util):
         mock_util.return_value = True
         self.gscreenshot.screenshot_full_display()
@@ -306,8 +305,8 @@ class GscreenshotTest(unittest.TestCase):
 
         self.assertTrue(success)
 
-    @mock.patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
-    @mock.patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
+    @patch('gscreenshot.screenshot.actions.copy.session_is_wayland')
+    @patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
     def test_copy_to_clipboard_process_error(self, mock_subprocess, mock_util):
         mock_util.return_value = False
         mock_subprocess.side_effect = OSError
