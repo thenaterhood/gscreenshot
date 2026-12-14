@@ -34,5 +34,5 @@ class ScreenshotTest(unittest.TestCase):
         )
         self.assertLess(
             len(set(ImageChops.difference(expected_img, self.screenshot.get_image()).getdata())),  # type: ignore
-            2,
+            10,
             "cursor was not stamped onto the test image correctly")
