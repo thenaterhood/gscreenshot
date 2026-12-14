@@ -1,8 +1,7 @@
 from importlib.resources import as_file, files
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from PIL import Image
-import mock
 
 from gscreenshot.frontend.presenter import Presenter
 
@@ -30,7 +29,7 @@ class GtkPresenterTest(unittest.TestCase):
         self.view.copy_to_clipboard.assert_called_once()
         self.assertTrue(success)
 
-    @mock.patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
+    @patch('src.gscreenshot.screenshot.actions.copy.subprocess.Popen')
     def test_on_copy_clicked_gtk_no_persistent_clipboard(self, copy):
         self.view.copy_to_clipboard.return_value = False
         self.app.copy_last_screenshot_to_clipboard.return_value = True
@@ -39,7 +38,7 @@ class GtkPresenterTest(unittest.TestCase):
         copy.assert_called_once()
         self.assertTrue(success)
 
-    @mock.patch('src.gscreenshot.screenshot.actions.xdg_open.subprocess.run')
+    @patch('src.gscreenshot.screenshot.actions.xdg_open.subprocess.run')
     def test_on_button_open_clicked(self, xdg_open):
         self.app.open_last_screenshot.return_value = True
         self.screenshot_collection.cursor_current.return_value = None

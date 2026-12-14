@@ -1,6 +1,6 @@
 import unittest
+from unittest.mock import patch
 
-import mock
 
 from src.gscreenshot.selector import RegionSelector\
 
@@ -25,7 +25,7 @@ class SelectorTest(unittest.TestCase):
     def setUp(self):
         self.selector = BaseSelector()
 
-    @mock.patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
+    @patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
     def test_parse_output_oneline(self, get_scaling_factor):
 
         self.selector.mock_output = ["X=1,Y=2,W=3,H=4"]
@@ -33,7 +33,7 @@ class SelectorTest(unittest.TestCase):
         region = self.selector.region_select()
         self.assertEqual((1, 2, 4, 6), region)
 
-    @mock.patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
+    @patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
     def test_parse_output_oneline_extra_lines(self, get_scaling_factor):
 
         self.selector.mock_output = ["", "X=1,Y=2,W=3,H=4", ""]
@@ -41,7 +41,7 @@ class SelectorTest(unittest.TestCase):
         region = self.selector.region_select()
         self.assertEqual((1, 2, 4, 6), region)
 
-    @mock.patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
+    @patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
     def test_parse_output_online_extra_garbage(self, get_scaling_factor):
 
         self.selector.mock_output = ["ASDFSDFSDF", "X=1,Y=2,W=3,H=4", "45"]
@@ -49,7 +49,7 @@ class SelectorTest(unittest.TestCase):
         region = self.selector.region_select()
         self.assertEqual((1, 2, 4, 6), region)
 
-    @mock.patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
+    @patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
     def test_parse_output_multiline(self, get_scaling_factor):
 
         self.selector.mock_output = ["X=1", "Y=2", "W=3" ,"H=4"]
@@ -57,7 +57,7 @@ class SelectorTest(unittest.TestCase):
         region = self.selector.region_select()
         self.assertEqual((1, 2, 4, 6), region)
 
-    @mock.patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
+    @patch('src.gscreenshot.selector.region_selector.get_scaling_factor')
     def test_scaling_factor_200(self, get_scaling_factor):
 
         self.selector.mock_output = ["X=1,Y=2,W=3,H=4"]
