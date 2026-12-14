@@ -318,6 +318,7 @@ class Gscreenshot():
 
         return None
 
+    #pylint: disable=unused-argument
     def sigusr1(self, *args, **kwargs):
         self.screenshot_full_display(overwrite=False)
 
