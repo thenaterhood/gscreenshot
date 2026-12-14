@@ -1,8 +1,10 @@
 '''
 Shared utilities for gscreenshot's various frontends
 '''
+import json
 import logging
 import logging.config
+import os
 import signal
 import sys
 from gscreenshot.frontend import cli
@@ -92,8 +94,17 @@ def delegate():
         }
         logging.config.dictConfig(logging_config)
 
-        if args.add and signal_existing():
-            sys.exit(0)
+        if args.add:
+            with open(f"/tmp/gscreenshot-resume.json", "w") as f:
+                json.dump(vars(args), f, indent=2)
+
+            if signal_existing():
+                sys.exit(0)
+
+        try:
+            os.remove("/tmp/gscreenshot-resume.json")
+        except FileNotFoundError:
+            pass
 
         if args.gui and GTK_CAPABLE:
             gtk.main(app)

@@ -12,6 +12,7 @@
 '''
 from dataclasses import asdict
 import gettext
+import json
 import locale
 import logging
 import os
@@ -320,7 +321,24 @@ class Gscreenshot():
 
     #pylint: disable=unused-argument
     def sigusr1(self, *args, **kwargs):
-        self.screenshot_full_display(overwrite=False)
+        with open("/tmp/gscreenshot-resume.json") as f:
+            data = json.load(f)
+
+        try:
+            os.remove("/tmp/gscreenshot-resume.json")
+        except FileNotFoundError:
+            pass
+
+        print(data)
+
+        delay = data.get("delay", 0)
+        cursor = data.get("pointer", False)
+        selection = data.get("selection", False)
+
+        if not selection:
+            self.screenshot_full_display(delay=delay, capture_cursor=cursor)
+        else:
+            self.screenshot_selected(delay=delay, capture_cursor=cursor)
 
     def subscribe(self, callback):
         self._subscribers.append(callback)
