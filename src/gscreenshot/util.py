@@ -8,8 +8,8 @@ Functions:
 import os
 import sys
 import typing
-import psutil
 import signal
+import subprocess
 
 from gscreenshot.meta import get_program_name
 
@@ -103,9 +103,21 @@ def signal_existing() -> bool:
     myname = get_program_name()
     mypid = os.getpid()
 
-    for process in psutil.process_iter(["pid", "name"]):
-        if process.name() == myname and process.pid != mypid:
-            process.send_signal(signal.SIGUSR1)
+    for line in subprocess.check_output(["ps", "xo", "pid,cmd"]).decode().split("\n"):
+        parts = line.strip().split(maxsplit=1)
+
+        if len(parts) < 2:
+            continue
+
+        try:
+            pid = int(parts[0])
+        except ValueError:
+            continue
+
+        name = parts[1]
+
+        if myname in name and pid != str(mypid):
+            os.kill(pid, signal.SIGUSR1)
             return True
 
     return False
