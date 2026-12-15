@@ -586,6 +586,7 @@ class Presenter():
         self._show_preview()
         screenshot_collection = self._app.get_screenshot_collection()
         self._view.update_gallery_controls(screenshot_collection)
+        self._view.bring_forward()
 
     def _show_preview(self):
         height, width = self._view.get_preview_dimensions()

@@ -651,6 +651,9 @@ class View(AbstractGscreenshotView):
         self.run_dialog(confirm_dialogue)
         return confirm_dialogue.confirmed
 
+    def bring_forward(self):
+        self._window.present()
+
     def run_dialog(self, dialog):
         '''Run a dialog window and return the outcome'''
         self._window.set_sensitive(False)

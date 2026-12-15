@@ -58,7 +58,9 @@ Other than region selection, gscreenshot's CLI is non-interactive and is suitabl
 
 \--add
 :   If an existing GUI for gscreenshot is open in the current user session, take a screenshot
-    in that session. Otherwise, this will open a new GUI session.
+    and add it to the open session. Otherwise, this will open a new GUI session as though --gui was passed.
+    Configuring your desktop to use this flag when launching gscreenshot will allow you to use only one
+    gscreenshot window even if you take additional screenshots.
 
 -d *DELAY*, \--delay *DELAY*
 :   A numeric value in seconds to wait before taking the screenshot. Defaults to 0 (no delay).
