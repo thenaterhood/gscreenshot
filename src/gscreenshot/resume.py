@@ -13,10 +13,6 @@ log = logging.getLogger(__name__)
 FNAME = "/tmp/gscreenshot-resume.json"
 
 
-class CacheException(Exception):
-    pass
-
-
 @dataclass
 class GscreenshotResume():
     """
