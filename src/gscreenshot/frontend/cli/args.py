@@ -16,7 +16,7 @@ def enable_gui(params) -> bool:
     if len(sys.argv) == 1:
         return True
 
-    if params.gui:
+    if params.gui or params.add:
         return True
 
     fake_args = []
@@ -30,8 +30,6 @@ def enable_gui(params) -> bool:
         elif "--select-border-weight" in arg:
             fake_args.append(arg)
         elif "-v" in arg:
-            fake_args.append(arg)
-        elif "--add" in arg:
             fake_args.append(arg)
 
     if len(fake_args) == len(sys.argv) - 1:

@@ -106,7 +106,7 @@ def delegate():
             if signal_existing():
                 sys.exit(0)
 
-        if args.gui and GTK_CAPABLE:
+        if (args.gui or args.add) and GTK_CAPABLE:
             gtk.main(app)
         elif (len(sys.argv) > 1) or 'gscreenshot-cli' in sys.argv[0] or not GTK_CAPABLE:
             gscreenshot.frontend.cli.resume(app)

@@ -56,6 +56,10 @@ Other than region selection, gscreenshot's CLI is non-interactive and is suitabl
 -h, \--help
 :   Show the built-in help text
 
+\--add
+:   If an existing GUI for gscreenshot is open in the current user session, take a screenshot
+    in that session. Otherwise, this will open a new GUI session.
+
 -d *DELAY*, \--delay *DELAY*
 :   A numeric value in seconds to wait before taking the screenshot. Defaults to 0 (no delay).
 
