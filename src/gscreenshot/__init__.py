@@ -33,6 +33,7 @@ from gscreenshot.meta import (
     get_program_version,
     get_program_website,
 )
+from gscreenshot.resume import GscreenshotResume
 from gscreenshot.screenshot import ScreenshotCollection
 from gscreenshot.screenshooter import Screenshooter, get_screenshooter
 
@@ -321,24 +322,13 @@ class Gscreenshot():
 
     #pylint: disable=unused-argument
     def sigusr1(self, *args, **kwargs):
-        with open("/tmp/gscreenshot-resume.json") as f:
-            data = json.load(f)
 
-        try:
-            os.remove("/tmp/gscreenshot-resume.json")
-        except FileNotFoundError:
-            pass
+        resume = GscreenshotResume.load()
 
-        print(data)
-
-        delay = data.get("delay", 0)
-        cursor = data.get("pointer", False)
-        selection = data.get("selection", False)
-
-        if not selection:
-            self.screenshot_full_display(delay=delay, capture_cursor=cursor)
+        if not resume.selection:
+            self.screenshot_full_display(delay=resume.delay, capture_cursor=resume.pointer)
         else:
-            self.screenshot_selected(delay=delay, capture_cursor=cursor)
+            self.screenshot_selected(delay=resume.delay, capture_cursor=resume.pointer)
 
     def subscribe(self, callback):
         self._subscribers.append(callback)

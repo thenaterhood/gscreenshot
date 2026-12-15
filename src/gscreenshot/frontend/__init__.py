@@ -9,6 +9,7 @@ import signal
 import sys
 from gscreenshot.frontend import cli
 from gscreenshot.frontend import gtk
+from gscreenshot.resume import GscreenshotResume
 from gscreenshot.util import signal_existing
 from .cli.args import get_args
 
@@ -95,16 +96,15 @@ def delegate():
         logging.config.dictConfig(logging_config)
 
         if args.add:
-            with open(f"/tmp/gscreenshot-resume.json", "w") as f:
-                json.dump(vars(args), f, indent=2)
+            resume = GscreenshotResume(
+                selection=args.selection,
+                delay=args.delay,
+                pointer=args.pointer,
+            )
+            resume.write()
 
             if signal_existing():
                 sys.exit(0)
-
-        try:
-            os.remove("/tmp/gscreenshot-resume.json")
-        except FileNotFoundError:
-            pass
 
         if args.gui and GTK_CAPABLE:
             gtk.main(app)
