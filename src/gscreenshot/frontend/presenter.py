@@ -68,6 +68,7 @@ class Presenter():
         )
 
         self._view.show_cursor_options(self._capture_cursor)
+        self._app.subscribe(self.notify)
 
     def _begin_take_screenshot(self, app_method, **args):
         app_method(delay=self._delay,
@@ -79,10 +80,6 @@ class Presenter():
         self._view.idle_add(self._end_take_screenshot)
 
     def _end_take_screenshot(self):
-        self._show_preview()
-        screenshot_collection = self._app.get_screenshot_collection()
-        self._view.update_gallery_controls(screenshot_collection)
-
         self._view.unhide()
         self._view.set_ready()
 
@@ -584,6 +581,12 @@ class Presenter():
         self._app.quit()
 
         return True
+
+    def notify(self):
+        self._show_preview()
+        screenshot_collection = self._app.get_screenshot_collection()
+        self._view.update_gallery_controls(screenshot_collection)
+        self._view.bring_forward()
 
     def _show_preview(self):
         height, width = self._view.get_preview_dimensions()

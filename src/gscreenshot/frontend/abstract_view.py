@@ -204,6 +204,12 @@ class AbstractGscreenshotView():
         """
         return False
 
+    def bring_forward(self):
+        """
+        Bring the window to the foreground
+        """
+        return
+
     def widget_bool_value(self, widget) -> bool:
         return False
 

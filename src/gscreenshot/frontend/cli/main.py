@@ -62,6 +62,9 @@ def main(app: typing.Optional[Gscreenshot] = None, args = None):
     presenter.capture_cursor_toggled(args.pointer)
     presenter.selected_cursor_changed(args.pointer_glyph)
 
+    if args.add:
+        return gscreenshot
+
     if args.use_region:
         presenter.on_stored_region_selected(args.use_region)
     elif args.selection is not False:
@@ -83,7 +86,7 @@ def main(app: typing.Optional[Gscreenshot] = None, args = None):
             if not NotifyAction().execute():
                 log.warning(_("failed to show screenshot notification - is notify-send working?"))
 
-        if args.filename is not False or (args.clip is False and not args.gui):
+        if args.filename is not False or (args.clip is False and not args.gui and not args.add):
             saved_screenshot = presenter.on_button_saveas_clicked()
             if not saved_screenshot:
                 gscreenshot.session["error"] = True
