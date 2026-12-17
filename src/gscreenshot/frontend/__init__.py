@@ -1,12 +1,16 @@
 '''
 Shared utilities for gscreenshot's various frontends
 '''
+import json
 import logging
 import logging.config
+import os
 import signal
 import sys
 from gscreenshot.frontend import cli
 from gscreenshot.frontend import gtk
+from gscreenshot.resume import GscreenshotResume
+from gscreenshot.util import signal_existing
 from .cli.args import get_args
 
 
@@ -24,13 +28,17 @@ class SignalHandler():
     """
     Does graceful signal handling
     """
-    def __init__(self, quit_method=signal.SIG_DFL):
+    def __init__(self, quit_method=signal.SIG_DFL, app=None):
         self.quit_method = quit_method
+        self._app = app
 
     def __enter__(self):
         signal.signal(signal.SIGQUIT, self.quit_method)
         signal.signal(signal.SIGTERM, self.quit_method)
         signal.signal(signal.SIGINT, self.quit_method)
+
+        if self._app:
+            signal.signal(signal.SIGUSR1, self._app.sigusr1)
 
     def __exit__(self, typeof, value, traceback):
         # Ideally this would restore the original
@@ -44,7 +52,9 @@ def delegate():
         print(" ==> WARNING: gscreenshot no longer supports Python versions older than Python 3.5")
         print(" ==> WARNING: Please upgrade to Python 3.5 or newer")
 
-    with SignalHandler():
+    app = gscreenshot.frontend.cli.main()
+
+    with SignalHandler(app=app):
         args = get_args()
 
         class GscreenshotLogFilter(logging.Filter):
@@ -85,9 +95,18 @@ def delegate():
         }
         logging.config.dictConfig(logging_config)
 
-        app = gscreenshot.frontend.cli.main()
+        if args.add:
+            resume = GscreenshotResume(
+                selection=args.selection,
+                delay=args.delay,
+                pointer=args.pointer,
+            )
+            resume.write()
 
-        if args.gui and GTK_CAPABLE:
+            if signal_existing():
+                sys.exit(0)
+
+        if (args.gui or args.add) and GTK_CAPABLE:
             gtk.main(app)
         elif (len(sys.argv) > 1) or 'gscreenshot-cli' in sys.argv[0] or not GTK_CAPABLE:
             gscreenshot.frontend.cli.resume(app)
